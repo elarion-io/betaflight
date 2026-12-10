@@ -38,6 +38,10 @@
 #define LSM6DSO_MAX_SPI_CLK_HZ 10000000
 
 #define LSM6DSO_CHIP_ID 0x6C
+// LSM6DSO16IS: same register map for everything this driver touches, except that
+// gyro LPF1 is fixed (CTRL4_C bit 1 and CTRL6_C FTYPE are reserved) and CTRL9 holds
+// ISPU settings instead of I3C_disable. See DS13892 section 9.
+#define LSM6DSO16IS_CHIP_ID 0x22
 
 // equivalent to 70 mdps/LSB, as specified in LSM6DSO datasheet section 4.1, symbol G_So
 #define LSM6DSO_GYRO_SCALE_2000DPS 0.070f
@@ -80,14 +84,19 @@ typedef enum {
     LSM6DSO_MASK_CTRL9_XL = 0x02,        // 0b00000010
 } lsm6dsoConfigMasks_e;
 
-uint8_t lsm6dsoDetect(const extDevice_t *dev)
+static uint8_t lsm6dsoReadChipID(const extDevice_t *dev)
 {
     uint8_t chipID = 0;
+    busReadRegisterBuffer(dev, LSM6DSO_REG_WHO_AM_I, &chipID, 1);
+    return chipID;
+}
 
-    if (busReadRegisterBuffer(dev, LSM6DSO_REG_WHO_AM_I, &chipID, 1)) {
-        if (chipID == LSM6DSO_CHIP_ID) {
-            return LSM6DSO_SPI;
-        }
+uint8_t lsm6dsoDetect(const extDevice_t *dev)
+{
+    const uint8_t chipID = lsm6dsoReadChipID(dev);
+
+    if (chipID == LSM6DSO_CHIP_ID || chipID == LSM6DSO16IS_CHIP_ID) {
+        return LSM6DSO_SPI;
     }
 
     return MPU_NONE;
@@ -114,6 +123,7 @@ static void lsm6dsoWriteRegisterBits(const extDevice_t *dev, lsm6dsoRegister_e r
 static void lsm6dsoConfig(gyroDev_t *gyro)
 {
     extDevice_t *dev = &gyro->dev;
+    const bool is16IS = lsm6dsoReadChipID(dev) == LSM6DSO16IS_CHIP_ID;
 
     // Reset the device (wait 100ms before continuing config)
     lsm6dsoWriteRegisterBits(dev, LSM6DSO_REG_CTRL3_C, LSM6DSO_MASK_CTRL3_C_RESET, BIT(0), 100);
@@ -138,7 +148,8 @@ static void lsm6dsoConfig(gyroDev_t *gyro)
 
     // Configure control register 4
     // enable accelerometer high performane mode; set gyro LPF1 cutoff to 335.5hz
-    lsm6dsoWriteRegisterBits(dev, LSM6DSO_REG_CTRL4_C, LSM6DSO_MASK_CTRL4_C, (LSM6DSO_VAL_CTRL4_C_I2C_DISABLE | LSM6DSO_VAL_CTRL4_C_LPF1_SEL_G), 1);
+    const uint8_t gyroLpf1Sel = is16IS ? 0 : LSM6DSO_VAL_CTRL4_C_LPF1_SEL_G;
+    lsm6dsoWriteRegisterBits(dev, LSM6DSO_REG_CTRL4_C, LSM6DSO_MASK_CTRL4_C, (LSM6DSO_VAL_CTRL4_C_I2C_DISABLE | gyroLpf1Sel), 1);
 
     // Configure control register 6
     // disable I2C interface; enable gyro LPF1
@@ -146,7 +157,9 @@ static void lsm6dsoConfig(gyroDev_t *gyro)
 
     // Configure control register 9
     // disable I3C interface
-    lsm6dsoWriteRegisterBits(dev, LSM6DSO_REG_CTRL9_XL, LSM6DSO_MASK_CTRL9_XL, LSM6DSO_VAL_CTRL9_XL_I3C_DISABLE, 1);
+    if (!is16IS) {
+        lsm6dsoWriteRegisterBits(dev, LSM6DSO_REG_CTRL9_XL, LSM6DSO_MASK_CTRL9_XL, LSM6DSO_VAL_CTRL9_XL_I3C_DISABLE, 1);
+    }
 }
 
 static void lsm6dsoIntExtiInit(gyroDev_t *gyro)
