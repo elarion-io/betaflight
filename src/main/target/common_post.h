@@ -552,6 +552,13 @@
 #undef USE_RX_LINK_UPLINK_POWER
 #endif
 
+// A build with HD OSD support defaults to HD and MSP displayport. A board whose
+// own OSD is analog defines USE_OSD_SD_DEFAULT to keep HD selectable while
+// coming up on the SD canvas and the AUTO video system.
+#if defined(USE_OSD_HD) && !defined(USE_OSD_SD_DEFAULT)
+#define USE_OSD_HD_DEFAULT
+#endif
+
 // Older ACC/GYRO sensors use MPU6500 driver
 #if !defined(USE_ACC_MPU6500) && (defined(USE_ACC_ICM20601) || defined(USE_ACC_ICM20602) || defined(USE_ACC_ICM20608G))
 #define USE_ACC_MPU6500
