@@ -28,12 +28,11 @@
 
 #define USE_ACC
 #define USE_GYRO
-#define USE_GYRO_SPI_ICM42688P
-#define USE_ACC_SPI_ICM42688P
+#define USE_ACCGYRO_LSM6DSO
 #define USE_SDCARD
 #define USE_MAX7456
 #define USE_BARO
-#define USE_BARO_DPS310
+#define USE_BARO_BMP581
 #define USE_MAG
 #define USE_MAG_LIS2MDL
 
@@ -49,7 +48,7 @@
 #define MOTOR7_PIN PB10
 #define MOTOR8_PIN PA15
 #define RX_PPM_PIN PA3
-#define RX_PWM1_PIN PB15
+#define SERVO1_PIN PB15
 #define LED_STRIP_PIN PA8
 #define UART1_TX_PIN PA9
 #define UART2_TX_PIN PA2
@@ -80,7 +79,7 @@
 #define ADC_RSSI_PIN PC5
 #define ADC_CURR_PIN PC1
 #define SDCARD_SPI_CS_PIN PC14
-#define PINIO1_PIN PC12
+#define PINIO2_PIN PC12
 #define MAX7456_SPI_CS_PIN PB12
 #define GYRO_1_EXTI_PIN PC4
 #define GYRO_1_CS_PIN PA4
@@ -107,19 +106,31 @@
 #define DEFAULT_DSHOT_BURST DSHOT_DMAR_OFF
 #define DEFAULT_CURRENT_METER_SOURCE CURRENT_METER_ADC
 #define DEFAULT_VOLTAGE_METER_SOURCE VOLTAGE_METER_ADC
+#define DEFAULT_VOLTAGE_METER_SCALE 110
 #define DEFAULT_CURRENT_METER_SCALE 400
 #define BEEPER_INVERTED
-#define SDCARD_DETECT_INVERTED
 #define USE_SDCARD_SPI
 #define SDCARD_SPI_INSTANCE SPI3
 #define SYSTEM_HSE_MHZ 8
 #define MAX7456_SPI_INSTANCE SPI2
+// The OSD is the same STM32G431 MAX7456 emulation as on the H7, so it gets the
+// H7 targets' 1 MHz limit.
+#define MAX7456_MAX_SPI_CLK_HZ      1000000
+#define MAX7456_INIT_MAX_SPI_CLK_HZ 1000000
 #define DASHBOARD_I2C_INSTANCE I2CDEV_1
-#define PINIO1_CONFIG 1
-#define PINIO1_BOX 40
+// VOUT1 (camera/VTX power) on PINIO2/USER2, the box the H7 uses for it. The
+// output is inverted so the video stays powered until USER2 is activated: with
+// no mode range assigned the pin keeps its init level, and a non-inverted pin
+// would leave the camera, and with it the OSD, dark.
+#define PINIO2_CONFIG (PINIO_CONFIG_MODE_OUT_PP | PINIO_CONFIG_OUT_INVERTED)
+#define PINIO2_BOX 41
+#define BOX_USER2_NAME "VOUT1 OFF"
 #define GYRO_1_SPI_INSTANCE SPI1
-#define GYRO_1_ALIGN CW90_DEG_FLIP
+#define GYRO_1_ALIGN CW270_DEG_FLIP
 
 #define SERIALRX_UART SERIAL_PORT_USART2
+#define SERIALRX_PROVIDER SERIALRX_SBUS
+#define MSP_UART SERIAL_PORT_UART4
+#define ESC_SENSOR_UART SERIAL_PORT_UART5
 #define GPS_UART SERIAL_PORT_USART6
 #define VTX_TRAMP_UART SERIAL_PORT_USART1
