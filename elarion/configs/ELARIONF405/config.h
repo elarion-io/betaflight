@@ -32,6 +32,7 @@
 #define USE_ACC_SPI_ICM42688P
 #define USE_SDCARD
 #define USE_MAX7456
+#define USE_OSD_SD_DEFAULT
 #define USE_BARO
 #define USE_BARO_DPS310
 #define USE_MAG
