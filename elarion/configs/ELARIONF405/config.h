@@ -26,12 +26,20 @@
 #define BOARD_NAME        ELARIONF405
 #define MANUFACTURER_ID   ELRN
 
+// One image for every board revision: v1.1-v1.2.3 carry an ICM-42688-P and a
+// DPS368, v1.3 and later an LSM6DSOX (alternatives LSM6DSO, LSM6DSO16IS,
+// ICM-42605) and a BMP581. The IMU and the baro are detected at runtime.
 #define USE_ACC
 #define USE_GYRO
 #define USE_ACCGYRO_LSM6DSO
+#define USE_GYRO_SPI_ICM42688P
+#define USE_ACC_SPI_ICM42688P
+#define USE_GYRO_SPI_ICM42605
+#define USE_ACC_SPI_ICM42605
 #define USE_SDCARD
 #define USE_MAX7456
 #define USE_BARO
+#define USE_BARO_DPS310
 #define USE_BARO_BMP581
 #define USE_MAG
 #define USE_MAG_LIS2MDL
@@ -126,7 +134,11 @@
 #define PINIO2_BOX 41
 #define BOX_USER2_NAME "VOUT1 OFF"
 #define GYRO_1_SPI_INSTANCE SPI1
-#define GYRO_1_ALIGN CW270_DEG_FLIP
+// Right for every IMU above: all of them sit on the same footprint position
+// with pin 1 in the same place, and the InvenSense and ST parts define their
+// axes the same way relative to pin 1. CW90FLIP is the alignment v1.2.x boards
+// have flown with.
+#define GYRO_1_ALIGN CW90_DEG_FLIP
 
 #define SERIALRX_UART SERIAL_PORT_USART2
 #define SERIALRX_PROVIDER SERIALRX_SBUS
