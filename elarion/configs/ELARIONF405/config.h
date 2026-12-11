@@ -87,7 +87,7 @@
 #define ADC_RSSI_PIN PC5
 #define ADC_CURR_PIN PC1
 #define SDCARD_SPI_CS_PIN PC14
-#define PINIO2_PIN PC12
+#define PINIO1_PIN PC12
 #define MAX7456_SPI_CS_PIN PB12
 #define GYRO_1_EXTI_PIN PC4
 #define GYRO_1_CS_PIN PA4
@@ -117,6 +117,7 @@
 #define DEFAULT_VOLTAGE_METER_SCALE 110
 #define DEFAULT_CURRENT_METER_SCALE 400
 #define BEEPER_INVERTED
+#define SDCARD_DETECT_INVERTED
 #define USE_SDCARD_SPI
 #define SDCARD_SPI_INSTANCE SPI3
 #define SYSTEM_HSE_MHZ 8
@@ -126,13 +127,8 @@
 #define MAX7456_MAX_SPI_CLK_HZ      1000000
 #define MAX7456_INIT_MAX_SPI_CLK_HZ 1000000
 #define DASHBOARD_I2C_INSTANCE I2CDEV_1
-// VOUT1 (camera/VTX power) on PINIO2/USER2, the box the H7 uses for it. The
-// output is inverted so the video stays powered until USER2 is activated: with
-// no mode range assigned the pin keeps its init level, and a non-inverted pin
-// would leave the camera, and with it the OSD, dark.
-#define PINIO2_CONFIG (PINIO_CONFIG_MODE_OUT_PP | PINIO_CONFIG_OUT_INVERTED)
-#define PINIO2_BOX 41
-#define BOX_USER2_NAME "VOUT1 OFF"
+#define PINIO1_CONFIG 1
+#define PINIO1_BOX 40
 #define GYRO_1_SPI_INSTANCE SPI1
 // Right for every IMU above: all of them sit on the same footprint position
 // with pin 1 in the same place, and the InvenSense and ST parts define their
@@ -141,8 +137,5 @@
 #define GYRO_1_ALIGN CW90_DEG_FLIP
 
 #define SERIALRX_UART SERIAL_PORT_USART2
-#define SERIALRX_PROVIDER SERIALRX_SBUS
-#define MSP_UART SERIAL_PORT_UART4
-#define ESC_SENSOR_UART SERIAL_PORT_UART5
 #define GPS_UART SERIAL_PORT_USART6
 #define VTX_TRAMP_UART SERIAL_PORT_USART1
