@@ -26,15 +26,22 @@
 #define BOARD_NAME        ELARIONF405
 #define MANUFACTURER_ID   ELRN
 
+// One image for every board revision: v1.1-v1.2.3 carry an ICM-42688-P and a
+// DPS368, v1.3 and later an LSM6DSOX (alternatives LSM6DSO, LSM6DSO16IS,
+// ICM-42605) and a BMP581. The IMU and the baro are detected at runtime.
 #define USE_ACC
 #define USE_GYRO
+#define USE_ACCGYRO_LSM6DSO
 #define USE_GYRO_SPI_ICM42688P
 #define USE_ACC_SPI_ICM42688P
+#define USE_GYRO_SPI_ICM42605
+#define USE_ACC_SPI_ICM42605
 #define USE_SDCARD
 #define USE_MAX7456
 #define USE_OSD_SD_DEFAULT
 #define USE_BARO
 #define USE_BARO_DPS310
+#define USE_BARO_BMP581
 #define USE_MAG
 #define USE_MAG_LIS2MDL
 
@@ -50,7 +57,7 @@
 #define MOTOR7_PIN PB10
 #define MOTOR8_PIN PA15
 #define RX_PPM_PIN PA3
-#define RX_PWM1_PIN PB15
+#define SERVO1_PIN PB15
 #define LED_STRIP_PIN PA8
 #define UART1_TX_PIN PA9
 #define UART2_TX_PIN PA2
@@ -108,6 +115,7 @@
 #define DEFAULT_DSHOT_BURST DSHOT_DMAR_OFF
 #define DEFAULT_CURRENT_METER_SOURCE CURRENT_METER_ADC
 #define DEFAULT_VOLTAGE_METER_SOURCE VOLTAGE_METER_ADC
+#define DEFAULT_VOLTAGE_METER_SCALE 110
 #define DEFAULT_CURRENT_METER_SCALE 400
 #define BEEPER_INVERTED
 #define SDCARD_DETECT_INVERTED
@@ -115,10 +123,18 @@
 #define SDCARD_SPI_INSTANCE SPI3
 #define SYSTEM_HSE_MHZ 8
 #define MAX7456_SPI_INSTANCE SPI2
+// The OSD is the same STM32G431 MAX7456 emulation as on the H7, so it gets the
+// H7 targets' 1 MHz limit.
+#define MAX7456_MAX_SPI_CLK_HZ      1000000
+#define MAX7456_INIT_MAX_SPI_CLK_HZ 1000000
 #define DASHBOARD_I2C_INSTANCE I2CDEV_1
 #define PINIO1_CONFIG 1
 #define PINIO1_BOX 40
 #define GYRO_1_SPI_INSTANCE SPI1
+// Right for every IMU above: all of them sit on the same footprint position
+// with pin 1 in the same place, and the InvenSense and ST parts define their
+// axes the same way relative to pin 1. CW90FLIP is the alignment v1.2.x boards
+// have flown with.
 #define GYRO_1_ALIGN CW90_DEG_FLIP
 
 #define SERIALRX_UART SERIAL_PORT_USART2

@@ -11,7 +11,7 @@ included, under [`elarion/configs/`](elarion/configs).
 | --- | --- | --- | --- |
 | `ELARIONH743` | STM32H743 | SPI flash (GD25Q128) | Default H7 build |
 | `ELARIONH743SD` | STM32H743 | SD card (SPI) | Same board, SD card fitted instead |
-| `ELARIONF405` | STM32F405 | — | |
+| `ELARIONF405` | STM32F405 | SD card (SPI) | HW-FC-F405, every revision (ICM-42688-P/DPS368 up to v1.2.3; LSM6DSOX/BMP581 and alternatives from v1.3) |
 
 The two H743 targets are the *same hardware*. The onboard flash chip and the SD
 card socket share the SPI3 chip select on PC11, so only one can be used at a
